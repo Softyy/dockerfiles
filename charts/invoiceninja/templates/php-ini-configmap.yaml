@@ -1,0 +1,14 @@
+{{- if .Values.app.phpIni }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "invoiceninja.fullname" . }}-php-ini
+  labels:
+    {{- include "invoiceninja.labels" . | nindent 4 }}
+    app.kubernetes.io/component: app
+data:
+  {{- range $filename, $content := .Values.app.phpIni }}
+  {{ $filename }}: |-
+    {{- $content | nindent 4 }}
+  {{- end }}
+{{- end }}

@@ -8,6 +8,16 @@ app:
     pullPolicy: IfNotPresent
   # Tag for the busybox init container that waits for MySQL/Redis.
   busyboxTag: "1.36"
+  # Optional PHP ini overrides, mounted as individual files into
+  # /usr/local/etc/php/conf.d/ (read by both php-fpm and the CLI). Map of
+  # filename -> ini content. Used to disable the tracing JIT, which
+  # segfaults the scheduler on arm64 with PHP 8.5.x (php-src #16829,
+  # #22084, #22102).
+  phpIni: {}
+  # Example:
+  #   phpIni:
+  #     zzz-disable-jit.ini: |
+  #       opcache.jit=off
   # NOTE: replicaCount > 1 requires ReadWriteMany storage for appPublic and
   # appStorage. The default ReadWriteOnce PVCs can only bind to one node.
   replicaCount: 1

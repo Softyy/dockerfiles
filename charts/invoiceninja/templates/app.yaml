@@ -108,6 +108,14 @@ spec:
               mountPath: /var/www/html/public
             - name: app-storage
               mountPath: /var/www/html/storage
+            {{- if .Values.app.phpIni }}
+            {{- range $filename, $content := .Values.app.phpIni }}
+            - name: php-ini
+              mountPath: /usr/local/etc/php/conf.d/{{ $filename }}
+              subPath: {{ $filename }}
+              readOnly: true
+            {{- end }}
+            {{- end }}
       volumes:
         - name: app-public
           {{- if .Values.persistence.appPublic.enabled }}
@@ -123,6 +131,11 @@ spec:
           {{- else }}
           emptyDir: {}
           {{- end }}
+        {{- if .Values.app.phpIni }}
+        - name: php-ini
+          configMap:
+            name: {{ include "invoiceninja.fullname" . }}-php-ini
+        {{- end }}
       nodeSelector:
         {{- toYaml .Values.nodeSelector | nindent 8 }}
       affinity:
